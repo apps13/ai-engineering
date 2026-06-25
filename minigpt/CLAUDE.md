@@ -26,6 +26,11 @@ Definitions learned week by week, kept for reference — the "Conventions" secti
   - **L**iskov Substitution — subclasses must honor parent contracts.
   - **I**nterface Segregation — keep interfaces small and focused.
   - **D**ependency Inversion — depend on abstractions, not implementations.
+- DRY / KISS / YAGNI:
+  - **DRY** — don't repeat yourself.
+  - **KISS** — keep it simple, stupid.
+  - **YAGNI** — you aren't going to need it.
+- Separation of Concerns — each module/class/function owns one job, keeping things independently testable.
 
 **Resources**
 - [Anthropic — Prompt Engineering Tutorial](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
