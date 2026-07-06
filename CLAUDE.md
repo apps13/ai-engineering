@@ -13,6 +13,14 @@ Portfolio repo for learning and demonstrating AI engineering concepts. Each app 
 - Prefer simple, direct code over abstractions built for hypothetical future needs (YAGNI). Don't add config systems, plugin layers, or generalized interfaces until there's a second real use case.
 - Type hints on function signatures where practical.
 
+## Comments
+
+- Keep comments simple, to the point, and easy to understand when referenced later.
+- Use docstrings (`"""..."""`) inside classes and functions — single line for simple ones, multi-line with Args/Returns for complex ones.
+- Use inline `#` comments on lines where the purpose isn't immediately obvious.
+- Use block `#` comments above a group of related lines to explain what that section does.
+- Never restate what the code already says — explain the why or the what-it-is, not the how.
+
 ## Testing
 
 - Tests live next to the module they test, not in a separate mirrored tree.
