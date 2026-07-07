@@ -1,14 +1,21 @@
-# MiniGPT — Learning Notes
+# AI Engineering — Learning Notes
 
-Weekly concept notes, principle definitions, and resource summaries. See `CLAUDE.md` for the enforced conventions.
+Weekly concept notes, principle definitions, and resource summaries across all 12 weeks. See `CLAUDE.md` for the enforced conventions.
 
 ---
 
 ## Week 1
 
 **Architecture**
-- Layered Architecture: presentation / business logic / data access split into distinct layers.
-- Monolith vs Microservices: monolith keeps all features in one deployable codebase (usual starting point); microservices split each feature into its own deployable service (usually later, only if needed).
+- Layered Architecture: presentation / business logic / data access split into distinct layers. Usually the baseline model for structuring any AI service.
+  - Pros: simplest/easiest to start, low operational overhead, transactional consistency (one DB, one server)
+  - Cons: organized by tech not business domain/feature, layers are often leaky, can get messy and hard to follow eventually
+- Monolith vs Microservices:
+  - Monolith — one deployable unit, all features (auth, payments, users, notifications) live in a single codebase
+  - Microservice — each feature is its own independently deployable service, connected via network/API
+  - Modular Monolith — a monolith with strict internal module boundaries; can be split later
+  - Early stage / small team → monolith. Clear domain boundaries, one part needs scale → microservices.
+  - Don't start with microservices, earn them.
 
 **Design**
 - SOLID:
@@ -33,8 +40,8 @@ Weekly concept notes, principle definitions, and resource summaries. See `CLAUDE
 
 ## Week 2
 
-**How to run**
-- Train once: `cd training && python train.py` — runs 3000 iterations, saves `checkpoint.pt`
+**How to run (MiniGPT)**
+- Train once: `cd minigpt/training && python train.py` — runs 3000 iterations, saves `checkpoint.pt`
 - Generate many times: `python generate.py` — reads the checkpoint, produces different output each run due to random sampling
 - Only retrain if you change hyperparameters, iterations, or the corpus — each run starts from scratch and overwrites the checkpoint
 
@@ -77,3 +84,28 @@ Layer 3 — Training
 - [nanoGPT](https://github.com/karpathy/nanoGPT)
 - [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 - [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)
+
+---
+
+## Week 3
+
+**Architecture**
+- RAG Architecture Patterns — core architecture for the single most common AI engineer interview topic.
+  - Chunking strategy — how do you split the input? (too broad = noisy bullet, too narrow = loses context)
+  - Indexing — how embeddings get stored and searched. Each chunk → vector.
+  - Vector index — where embeddings are stored (in-memory or vector DB)
+  - Retrieval — dense (semantic similarity) vs sparse (BM25/keyword) vs hybrid (both via RRF). For jobsearch-ai: in-memory is enough, embed each resume bullet once at upload time. At generation, embed the job description and search for bullets close to it.
+  - Reranking — refine results after retrieval (optional). After top 10 bullets, reranker scores them more carefully and reorders.
+  - Context assembly — how retrieved chunks get passed to the LLM. Instead of sending the full resume PDF, send only the relevant bullets that are similar to the job description.
+  - What changes in jobsearch-ai: `generator.py` swaps resume text for relevant bullets; before calling `CoverLetterService.generate()`, run the retrieval pipeline to get relevant bullets first. New files: `chunker.py` (chunking strategy), `embedder.py` (indexing), `retriever.py` (retrieval), `indexer.py` (vector index).
+- Vector Database Architecture — stores embeddings (float arrays) and lets you search by similarity.
+  - HNSW (Hierarchical Navigable Small World) — think of it like a city: highway layer, street layer, neighborhood layer. Start at highway → jump to whichever city is closest to target → drop to streets, navigate precisely → drop to neighborhoods, find closest match. Zoom in layer by layer instead of checking everything.
+  - Metadata filtering — don't just search by vector similarity, also filter by structured fields (e.g. return chunks where `source=resume` AND `section=experience`)
+  - In-memory: embeddings in RAM, reloaded on startup. Sufficient for small corpora.
+  - External vector DB: persistent, scales to millions of vectors. Needed at scale.
+
+**Design**
+- Composition over Inheritance — rather than subclassing, combine small focused pieces. Ask: "Am I extending a class, or am I combining small focused pieces?" If the latter, composition is the right call.
+- Dependency Injection — pass dependencies in instead of hardcoding them. Ex: a retriever shouldn't hardcode which embedding model it uses — accept it as a parameter so you can swap dense search for BM25 without touching core logic.
+- Law of Demeter — only talk to your immediate collaborators. Don't pass through a chain of objects to get what you need.
+- Immutability & Pure Functions — functions shouldn't have side effects, and data shouldn't change after creation. Given the same input, always return the same output. Pure where possible, stateful when necessary — keep them separate. In RAG, pure retrieval/generation functions should be separate from indexing and persistence functions.

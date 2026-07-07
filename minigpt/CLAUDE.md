@@ -2,6 +2,8 @@
 
 A GPT-style transformer built from scratch in PyTorch — no framework shortcuts (no `nn.Transformer`, no Hugging Face model classes). The point is to implement attention, layer norm, and backprop by hand.
 
+Learning notes live in the root [`NOTES.md`](../NOTES.md).
+
 ## Conventions
 
 - Layering: `data/` (corpus loading, tokenization, batching) → `model/` (transformer components) → `training/` (training loop, optimizer, checkpointing). `model/` must not depend on `training/`; `data/` exposes batches, not raw files.
