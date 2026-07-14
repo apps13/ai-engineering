@@ -109,3 +109,9 @@ Layer 3 — Training
 - Dependency Injection — pass dependencies in instead of hardcoding them. Ex: a retriever shouldn't hardcode which embedding model it uses — accept it as a parameter so you can swap dense search for BM25 without touching core logic.
 - Law of Demeter — only talk to your immediate collaborators. Don't pass through a chain of objects to get what you need.
 - Immutability & Pure Functions — functions shouldn't have side effects, and data shouldn't change after creation. Given the same input, always return the same output. Pure where possible, stateful when necessary — keep them separate. In RAG, pure retrieval/generation functions should be separate from indexing and persistence functions.
+
+**Resources**
+- [Anthropic — Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)
+- [Pinecone — Learn RAG Series](https://www.pinecone.io/learn/series/rag/)
+- [BM25 Explained](https://docs.vespa.ai/en/reference/bm25.html)
+- [Cohere — Reranker Docs](https://docs.cohere.com/docs/reranking)
