@@ -110,6 +110,13 @@ Layer 3 — Training
 - Law of Demeter — only talk to your immediate collaborators. Don't pass through a chain of objects to get what you need.
 - Immutability & Pure Functions — functions shouldn't have side effects, and data shouldn't change after creation. Given the same input, always return the same output. Pure where possible, stateful when necessary — keep them separate. In RAG, pure retrieval/generation functions should be separate from indexing and persistence functions.
 
+**How it works (jobsearch-ai RAG upgrade)**
+- `chunker.py` — splits resume text into individual bullets
+- `embedder.py` — converts bullets to vectors using OpenAI `text-embedding-3-small`
+- `retriever.py` — hybrid pipeline: dense (cosine similarity) + BM25 (keyword match), merged via Reciprocal Rank Fusion (RRF). Returns top_k most relevant bullets for a given job description.
+- `generator.py` — updated to receive relevant bullets instead of the full resume text
+- `.claude/commands/reindex.md` — custom slash command to re-run the embedding/reindex job on demand
+
 **Resources**
 - [Anthropic — Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)
 - [Pinecone — Learn RAG Series](https://www.pinecone.io/learn/series/rag/)
